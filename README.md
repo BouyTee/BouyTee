@@ -1,5 +1,7 @@
 # Expense Tracker
 
+> This repo also contains **[OnTrack](ontrack/README.md)**, a task alarm that rings until you prove you started.
+
 A lightweight, dependency-free expense tracking web app. Your data is stored in your browser (`localStorage`); nothing is sent to a server.
 
 ## Features

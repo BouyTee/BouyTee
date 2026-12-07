@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>OnTrack</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>OnTrack</h1>
+    <button id="pcStatus" class="pill" type="button" title="Check PC connection">PC: not set up</button>
+  </header>
+
+  <div id="armBanner" class="banner" hidden>
+    <span>Tap once so OnTrack is allowed to ring.</span>
+    <button id="armBtn" type="button" class="primary">Enable alarms</button>
+  </div>
+
+  <main>
+    <section>
+      <div class="section-head">
+        <h2>Your tasks</h2>
+        <button id="addBtn" type="button" class="primary">+ Add task</button>
+      </div>
+      <ul id="taskList" class="task-list"></ul>
+      <p id="emptyTasks" class="muted">No tasks yet. Add one: e.g. “Edit video” at 19:00, proof: editing app open on PC.</p>
+    </section>
+
+    <section>
+      <h2>History</h2>
+      <ul id="history" class="history"></ul>
+      <p id="emptyHistory" class="muted">Nothing yet.</p>
+    </section>
+
+    <section>
+      <details id="settings">
+        <summary><h2>PC connection &amp; settings</h2></summary>
+        <div class="settings-body">
+          <p class="muted">Your phone and the OnTrack agent on your PC talk through a private relay channel (ntfy). Anyone who knows the channel name can see the messages, so keep it secret.</p>
+          <label>Relay server <input id="relayServer" type="url" autocomplete="off"></label>
+          <label>Private channel <input id="relayTopic" type="text" autocomplete="off" spellcheck="false"></label>
+          <div class="row">
+            <button id="newTopic" type="button">New random channel</button>
+            <button id="testPc" type="button" class="primary">Test PC connection</button>
+          </div>
+          <p id="testResult" class="muted"></p>
+          <p>Run this on your PC (see README for setup):</p>
+          <pre id="agentCmd" class="code"></pre>
+          <button id="copyCmd" type="button">Copy command</button>
+          <label class="check"><input id="keepAwake" type="checkbox"> Keep screen awake while OnTrack is open (more reliable alarms)</label>
+          <button id="testAlarm" type="button">Test alarm sound (5 s)</button>
+          <button id="exportData" type="button">Export data</button>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Add / edit task -->
+  <dialog id="taskDialog">
+    <form id="taskForm" method="dialog">
+      <h2 id="taskDialogTitle">New task</h2>
+      <label>Task <input name="name" required maxlength="60" placeholder="Edit YouTube video"></label>
+      <label>Start time <input name="time" type="time" required></label>
+      <fieldset>
+        <legend>Repeat on</legend>
+        <div id="dayPicker" class="days"></div>
+        <label class="small">…or only once on <input name="date" type="date"></label>
+      </fieldset>
+      <label>How long (minutes, 0 = just get started)
+        <input name="duration" type="number" min="0" max="600" step="5" value="60">
+      </label>
+      <label>Proof that stops the alarm
+        <select name="proof"></select>
+      </label>
+
+      <div class="proof-opts" data-proof="pc">
+        <label>Apps that count (keywords, comma separated)
+          <textarea name="apps" rows="2"></textarea>
+        </label>
+        <div class="row" id="presetBtns"></div>
+        <label class="check"><input name="monitor" type="checkbox" checked> Keep checking during the session — ring again if I close the app</label>
+      </div>
+      <div class="proof-opts" data-proof="motion">
+        <label>Reps (squats / jumping jacks with phone in hand) <input name="reps" type="number" min="1" max="500" value="20"></label>
+      </div>
+      <div class="proof-opts" data-proof="phrase">
+        <label>Phrase to type exactly <input name="phrase" maxlength="120" value="I am starting my task right now"></label>
+      </div>
+      <div class="proof-opts" data-proof="photo">
+        <p class="muted small">You’ll have to take a live photo (e.g. of your gym bag, running shoes on, your desk) before the alarm stops.</p>
+      </div>
+
+      <p id="formErrors" class="error"></p>
+      <div class="row end">
+        <button type="button" id="deleteTask" class="danger" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelTask">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Full-screen alarm / session -->
+  <div id="alarm" class="alarm" hidden>
+    <div class="alarm-inner">
+      <p id="alarmKicker" class="kicker">IT’S TIME</p>
+      <h2 id="alarmTitle"></h2>
+      <p id="alarmSub" class="alarm-sub"></p>
+
+      <div id="proofArea" class="proof-area"></div>
+      <p id="proofStatus" class="proof-status"></p>
+
+      <div id="sessionArea" hidden>
+        <div id="sessionClock" class="clock">00:00</div>
+        <p id="sessionNote" class="muted"></p>
+        <button id="finishBtn" type="button" class="primary big">I’m done</button>
+      </div>
+
+      <button id="giveUpBtn" type="button" class="giveup">Hold 10 s to skip today</button>
+    </div>
+  </div>
+
+  <audio id="alarmAudio" loop preload="auto"></audio>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
